@@ -4,49 +4,6 @@ class SpriteKind:
     Casa = SpriteKind.create()
     NPC = SpriteKind.create()
 
-def on_on_overlap(sprite, otherSprite):
-    global menuVendedor, vendedorAbierto
-    if controller.A.is_pressed():
-        menuVendedor = miniMenu.create_menu(miniMenu.create_menu_item("6 Arboles " + "-> " + "1 Gallina"),
-            miniMenu.create_menu_item("2 Arboles " + "-> " + "1.5Kg de Patatas"),
-            miniMenu.create_menu_item("5 Arboles " + "-> " + "1 Cabra"),
-            miniMenu.create_menu_item("3 Arboles " + "-> " + "12 Huevos"),
-            miniMenu.create_menu_item("12 Arboles " + "-> " + "1 Caballo"))
-        miniMenu.set_title(menuVendedor, "Vendedor")
-        miniMenu.set_menu_style_property(menuVendedor, miniMenu.MenuStyleProperty.WIDTH, 120)
-        vendedorAbierto = 1
-        menuVendedor.set_position(scene.camera_property(CameraProperty.X),
-            scene.camera_property(CameraProperty.Y))
-        controller.move_sprite(mySprite, 0, 0)
-        
-        def on_button_pressed_a(selection, selectedIndex):
-            global contadorArboles, contadorGallinas, contadorPatatas, contadorCabras, contadorHuevos, contadorCaballos
-            if selectedIndex == 0:
-                if contadorArboles >= 6:
-                    contadorArboles = contadorArboles - 6
-                    contadorGallinas = contadorGallinas + 1
-            elif selectedIndex == 1:
-                if contadorArboles >= 2:
-                    contadorArboles = contadorArboles - 2
-                    contadorPatatas = contadorPatatas + 1.5
-            elif selectedIndex == 2:
-                if contadorArboles >= 5:
-                    contadorArboles = contadorArboles - 5
-                    contadorCabras = contadorCabras + 1
-            elif selectedIndex == 3:
-                if contadorArboles >= 3:
-                    contadorArboles = contadorArboles - 3
-                    contadorHuevos = contadorHuevos + 12
-            elif selectedIndex == 4:
-                if contadorArboles >= 12:
-                    contadorArboles = contadorArboles - 12
-                    contadorCaballos = contadorCaballos + 1
-            else:
-                pass
-        miniMenu.on_button_pressed(menuVendedor, miniMenu.Button.A, on_button_pressed_a)
-        
-sprites.on_overlap(SpriteKind.player, SpriteKind.NPC, on_on_overlap)
-
 def on_down_pressed():
     animation.run_image_animation(mySprite,
         [img("""
@@ -281,6 +238,49 @@ def on_left_pressed():
         True)
 controller.left.on_event(ControllerButtonEvent.PRESSED, on_left_pressed)
 
+def on_a_pressed():
+    global menuVendedor, vendedorAbierto
+    if mySprite.overlaps_with(vandedor) and vendedorAbierto == 0:
+        menuVendedor = miniMenu.create_menu(miniMenu.create_menu_item("6 Arboles " + "-> " + "1 Gallina"),
+            miniMenu.create_menu_item("2 Arboles " + "-> " + "1.5Kg de Patatas"),
+            miniMenu.create_menu_item("5 Arboles " + "-> " + "1 Cabra"),
+            miniMenu.create_menu_item("3 Arboles " + "-> " + "12 Huevos"),
+            miniMenu.create_menu_item("12 Arboles " + "-> " + "1 Caballo"))
+        miniMenu.set_title(menuVendedor, "Vendedor")
+        miniMenu.set_menu_style_property(menuVendedor, miniMenu.MenuStyleProperty.WIDTH, 120)
+        vendedorAbierto = 1
+        menuVendedor.set_position(scene.camera_property(CameraProperty.X),
+            scene.camera_property(CameraProperty.Y))
+        controller.move_sprite(mySprite, 0, 0)
+        
+        def on_button_pressed_a(selection, selectedIndex):
+            global contadorArboles, contadorGallinas, contadorPatatas, contadorCabras, contadorHuevos, contadorCaballos
+            if selectedIndex == 0:
+                if contadorArboles >= 6:
+                    contadorArboles = contadorArboles - 6
+                    contadorGallinas = contadorGallinas + 1
+            elif selectedIndex == 1:
+                if contadorArboles >= 2:
+                    contadorArboles = contadorArboles - 2
+                    contadorPatatas = contadorPatatas + 1.5
+            elif selectedIndex == 2:
+                if contadorArboles >= 5:
+                    contadorArboles = contadorArboles - 5
+                    contadorCabras = contadorCabras + 1
+            elif selectedIndex == 3:
+                if contadorArboles >= 3:
+                    contadorArboles = contadorArboles - 3
+                    contadorHuevos = contadorHuevos + 12
+            elif selectedIndex == 4:
+                if contadorArboles >= 12:
+                    contadorArboles = contadorArboles - 12
+                    contadorCaballos = contadorCaballos + 1
+            else:
+                pass
+        miniMenu.on_button_pressed(menuVendedor, miniMenu.Button.A, on_button_pressed_a)
+        
+controller.A.on_event(ControllerButtonEvent.PRESSED, on_a_pressed)
+
 def on_b_pressed():
     global vendedorAbierto, inventario, menuAbierto
     if vendedorAbierto == 1:
@@ -306,13 +306,13 @@ def on_b_pressed():
         miniMenu.close(inventario)
 controller.B.on_event(ControllerButtonEvent.PRESSED, on_b_pressed)
 
-def on_on_overlap2(sprite2, otherSprite2):
+def on_on_overlap(sprite, otherSprite):
     global contadorArboles, numArboles
     if controller.A.is_pressed():
-        sprites.destroy(otherSprite2)
+        sprites.destroy(otherSprite)
         contadorArboles = contadorArboles + 1
         numArboles = numArboles - 1
-sprites.on_overlap(SpriteKind.player, SpriteKind.Arbol, on_on_overlap2)
+sprites.on_overlap(SpriteKind.player, SpriteKind.Arbol, on_on_overlap)
 
 def on_up_pressed():
     animation.run_image_animation(mySprite,
@@ -404,10 +404,13 @@ contadorCabras = 0
 contadorPatatas = 0
 contadorGallinas = 0
 contadorArboles = 0
-menuVendedor: Sprite = None
+vandedor: Sprite = None
 mySprite: Sprite = None
 vendedorAbierto = 0
 menuAbierto = 0
+menuVendedor: Sprite = None
+menuVendedor = miniMenu.create_menu(miniMenu.create_menu_item("abc"))
+miniMenu.close(menuVendedor)
 menuAbierto = 0
 vendedorAbierto = 0
 mySprite = sprites.create(img("""
