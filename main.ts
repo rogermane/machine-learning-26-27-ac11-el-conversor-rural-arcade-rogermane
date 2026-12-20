@@ -1,11 +1,39 @@
 namespace SpriteKind {
     export const Arbol = SpriteKind.create()
-    export const Casa = SpriteKind.create()
     export const NPC = SpriteKind.create()
+}
+function crear_arbol (x: number, y: number) {
+    arbol = sprites.create(img`
+        ......cc66......
+        .....c6576c.....
+        ....c677576c....
+        ....cc677666....
+        ...cc6c6667cc...
+        ..6c666777cc6c..
+        ..c76666766776..
+        ..c6777777776c..
+        ..cc67777776cc..
+        .c67cc76676676c.
+        .c777666667777c.
+        .c6777777777766.
+        .cc7767776776666
+        c676cc6766666776
+        c777766666677776
+        cc7777777777776c
+        .c676777677767c.
+        ..cc667666766c..
+        ...ccc6c66ccc...
+        .....cccccc.....
+        .......ee.......
+        ......eeee......
+        .....eeeeee.....
+        .......ee.......
+        `, SpriteKind.Arbol)
+    arbol.setPosition(x, y)
 }
 controller.down.onEvent(ControllerButtonEvent.Pressed, function () {
     animation.runImageAnimation(
-    mySprite,
+    jugador,
     [img`
         . . . . . . f f f f . . . . . . 
         . . . . f f f 2 2 f f f . . . . 
@@ -79,9 +107,25 @@ controller.down.onEvent(ControllerButtonEvent.Pressed, function () {
     true
     )
 })
+function texto_inventario (producto: number) {
+    return "" + PRODUCTOS[producto] + ": " + ("" + inventario[producto]) + SUFIJOS[producto]
+}
+function abrir_inventario () {
+    items3 = [miniMenu.createMenuItem("Arboles: " + ("" + contadorArboles))]
+    for (let j = 0; j <= PRODUCTOS.length - 1; j++) {
+        items3.push(miniMenu.createMenuItem(texto_inventario(j)))
+    }
+    mostrar_menu("Inventario", items3)
+    estado = ESTADO_INVENTARIO
+}
+function cerrar_todo () {
+    cerrar_menu()
+    estado = ESTADO_LIBRE
+    controller.moveSprite(jugador, VELOCIDAD, VELOCIDAD)
+}
 controller.right.onEvent(ControllerButtonEvent.Pressed, function () {
     animation.runImageAnimation(
-    mySprite,
+    jugador,
     [img`
         . . . . . . f f f f f f . . . . 
         . . . . f f e e e e f 2 f . . . 
@@ -157,7 +201,7 @@ controller.right.onEvent(ControllerButtonEvent.Pressed, function () {
 })
 controller.left.onEvent(ControllerButtonEvent.Pressed, function () {
     animation.runImageAnimation(
-    mySprite,
+    jugador,
     [img`
         . . . . f f f f f f . . . . . . 
         . . . f 2 f e e e e f f . . . . 
@@ -232,86 +276,118 @@ controller.left.onEvent(ControllerButtonEvent.Pressed, function () {
     )
 })
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
-    if (mySprite.overlapsWith(vandedor) && vendedorAbierto == 0) {
-        menuVendedor = miniMenu.createMenu(
-        miniMenu.createMenuItem("6 Arboles " + "-> " + "1 Gallina"),
-        miniMenu.createMenuItem("2 Arboles " + "-> " + "1.5Kg de Patatas"),
-        miniMenu.createMenuItem("5 Arboles " + "-> " + "1 Cabra"),
-        miniMenu.createMenuItem("3 Arboles " + "-> " + "12 Huevos"),
-        miniMenu.createMenuItem("12 Arboles " + "-> " + "1 Caballo")
-        )
-        miniMenu.setTitle(menuVendedor, "Vendedor")
-        miniMenu.setMenuStyleProperty(menuVendedor, miniMenu.MenuStyleProperty.Width, 120)
-        vendedorAbierto = 1
-        menuVendedor.setPosition(scene.cameraProperty(CameraProperty.X), scene.cameraProperty(CameraProperty.Y))
-        controller.moveSprite(mySprite, 0, 0)
-        miniMenu.onButtonPressed(menuVendedor, miniMenu.Button.A, function (selection, selectedIndex) {
-            if (selectedIndex == 0) {
-                if (contadorArboles >= 6) {
-                    contadorArboles = contadorArboles - 6
-                    contadorGallinas = contadorGallinas + 1
-                }
-            } else if (selectedIndex == 1) {
-                if (contadorArboles >= 2) {
-                    contadorArboles = contadorArboles - 2
-                    contadorPatatas = contadorPatatas + 1.5
-                }
-            } else if (selectedIndex == 2) {
-                if (contadorArboles >= 5) {
-                    contadorArboles = contadorArboles - 5
-                    contadorCabras = contadorCabras + 1
-                }
-            } else if (selectedIndex == 3) {
-                if (contadorArboles >= 3) {
-                    contadorArboles = contadorArboles - 3
-                    contadorHuevos = contadorHuevos + 12
-                }
-            } else if (selectedIndex == 4) {
-                if (contadorArboles >= 12) {
-                    contadorArboles = contadorArboles - 12
-                    contadorCaballos = contadorCaballos + 1
-                }
-            } else {
-            	
-            }
-        })
+    if (estado == ESTADO_LIBRE && jugador.overlapsWith(vendedor)) {
+        abrir_menu_producto()
     }
 })
 controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
-    if (vendedorAbierto == 1) {
-        miniMenu.close(menuVendedor)
-        vendedorAbierto = 0
-        controller.moveSprite(mySprite, 50, 50)
-    } else if (menuAbierto == 0) {
-        inventario = miniMenu.createMenu(
-        miniMenu.createMenuItem("Arboles: " + contadorArboles),
-        miniMenu.createMenuItem("Gallinas: " + contadorGallinas),
-        miniMenu.createMenuItem("Patatas: " + contadorPatatas + "Kg"),
-        miniMenu.createMenuItem("Cabras: " + contadorCabras),
-        miniMenu.createMenuItem("Huevos: " + contadorHuevos),
-        miniMenu.createMenuItem("Caballos: " + contadorCaballos)
-        )
-        miniMenu.setTitle(inventario, "Inventario")
-        miniMenu.setMenuStyleProperty(inventario, miniMenu.MenuStyleProperty.Width, 120)
-        menuAbierto = 1
-        inventario.setPosition(scene.cameraProperty(CameraProperty.X), scene.cameraProperty(CameraProperty.Y))
-        controller.moveSprite(mySprite, 0, 0)
+    if (estado == ESTADO_MENU_CANTIDAD) {
+        cerrar_menu()
+        abrir_menu_producto()
+    } else if (estado == ESTADO_MENU_PRODUCTO || estado == ESTADO_INVENTARIO) {
+        cerrar_todo()
     } else {
-        menuAbierto = 0
-        controller.moveSprite(mySprite, 50, 50)
-        miniMenu.close(inventario)
+        abrir_inventario()
     }
 })
-sprites.onOverlap(SpriteKind.Player, SpriteKind.Arbol, function (sprite, otherSprite) {
-    if (controller.A.isPressed()) {
-        sprites.destroy(otherSprite)
-        contadorArboles = contadorArboles + 1
-        numArboles = numArboles - 1
+function generar_arboles () {
+    let x: number;
+let y: number;
+sprites.destroyAllSpritesOfKind(SpriteKind.Arbol)
+    for (let fila = 0; fila <= FILAS_ARBOLES - 1; fila++) {
+        if (fila % 2 == 0) {
+            x = ARBOL_X_PAR
+        } else {
+            x = ARBOL_X_IMPAR
+        }
+        y = ARBOL_Y_INICIAL + fila * SEPARACION_Y
+        for (let index = 0; index < ARBOLES_POR_FILA; index++) {
+            crear_arbol(x, y)
+            x += SEPARACION_X
+        }
+    }
+}
+function crear_vendedor () {
+    vendedor = sprites.create(img`
+        . . . . . f f 4 4 f f . . . . . 
+        . . . . f 5 4 5 5 4 5 f . . . . 
+        . . . f e 4 5 5 5 5 4 e f . . . 
+        . . f b 3 e 4 4 4 4 e 3 b f . . 
+        . . f 3 3 3 3 3 3 3 3 3 3 f . . 
+        . f 3 3 e b 3 e e 3 b e 3 3 f . 
+        . f 3 3 f f e e e e f f 3 3 f . 
+        . f b b f b f e e f b f b b f . 
+        . f b b e 1 f 4 4 f 1 e b b f . 
+        f f b b f 4 4 4 4 4 4 f b b f f 
+        f b b f f f e e e e f f f b b f 
+        . f e e f b d d d d b f e e f . 
+        . . e 4 c d d d d d d c 4 e . . 
+        . . e f b d b d b d b b f e . . 
+        . . . f f 1 d 1 d 1 d f f . . . 
+        . . . . . f f b b f f . . . . . 
+        `, SpriteKind.NPC)
+    tiles.placeOnTile(vendedor, tiles.getTileLocation(26, 8))
+}
+function abrir_menu_producto () {
+    let items: miniMenu.MenuItem[] = []
+    for (let i = 0; i <= PRODUCTOS.length - 1; i++) {
+        items.push(miniMenu.createMenuItem("" + PRODUCTOS[i] + " (" + ("" + COSTE_LOTE[i]) + " arb.)"))
+    }
+    mostrar_menu("Vendedor", items)
+    estado = ESTADO_MENU_PRODUCTO
+    miniMenu.onButtonPressed(menuActual, miniMenu.Button.A, function (seleccion, indice) {
+        productoElegido = indice
+        cerrar_menu()
+        abrir_submenu_cantidad()
+    })
+}
+sprites.onOverlap(SpriteKind.Player, SpriteKind.Arbol, function (sprite, arbol) {
+    if (estado == ESTADO_LIBRE && controller.A.isPressed()) {
+        sprites.destroy(arbol)
+        contadorArboles += 1
     }
 })
+function calcular_coste (producto: number, cantidad: number) {
+    return COSTE_LOTE[producto] * cantidad
+}
+function comprar (producto: number, cantidad: number) {
+    let falta: number;
+coste = calcular_coste(producto, cantidad)
+    if (contadorArboles >= coste) {
+        contadorArboles += 0 - coste
+        inventario[producto] += calcular_unidades(producto, cantidad)
+jugador.sayText("Cambio hecho! -" + ("" + coste) + " arboles", 1500, false)
+    } else {
+        falta = coste - contadorArboles
+        jugador.sayText("Te faltan " + ("" + falta) + " arboles", 1500, false)
+    }
+}
+function abrir_submenu_cantidad () {
+    let items2: miniMenu.MenuItem[] = []
+    for (let cantidad of CANTIDADES) {
+        items2.push(miniMenu.createMenuItem(texto_oferta(productoElegido, cantidad)))
+    }
+    mostrar_menu(PRODUCTOS[productoElegido], items2)
+    estado = ESTADO_MENU_CANTIDAD
+    miniMenu.onButtonPressed(menuActual, miniMenu.Button.A, function (seleccion, indice) {
+        comprar(productoElegido, CANTIDADES[indice])
+    })
+}
+function crear_jugador () {
+    tiles.placeOnTile(jugador, tiles.getTileLocation(10, 8))
+    scene.cameraFollowSprite(jugador)
+    controller.moveSprite(jugador, VELOCIDAD, VELOCIDAD)
+}
+function mostrar_menu (titulo: string, items: any[]) {
+    menuActual = miniMenu.createMenuFromArray(items)
+    miniMenu.setTitle(menuActual, titulo)
+    miniMenu.setMenuStyleProperty(menuActual, miniMenu.MenuStyleProperty.Width, ANCHO_MENU)
+    menuActual.setPosition(scene.cameraProperty(CameraProperty.X), scene.cameraProperty(CameraProperty.Y))
+    controller.moveSprite(jugador, 0, 0)
+}
 controller.up.onEvent(ControllerButtonEvent.Pressed, function () {
     animation.runImageAnimation(
-    mySprite,
+    jugador,
     [img`
         . . . . . . f f f f . . . . . . 
         . . . . f f e e e e f f . . . . 
@@ -385,30 +461,46 @@ controller.up.onEvent(ControllerButtonEvent.Pressed, function () {
     true
     )
 })
-let Arboles: Sprite = null
-let posYArbol = 0
-let posXArbol = 0
-let moving = false
-let numArboles = 0
-let inventario: Sprite = null
-let contadorCaballos = 0
-let contadorHuevos = 0
-let contadorCabras = 0
-let contadorPatatas = 0
-let contadorGallinas = 0
+function calcular_unidades (producto: number, cantidad: number) {
+    return UNIDADES_LOTE[producto] * cantidad
+}
+function texto_oferta (producto: number, cantidad: number) {
+    return "x" + ("" + cantidad) + ": " + ("" + calcular_unidades(producto, cantidad)) + SUFIJOS[producto] + " por " + ("" + calcular_coste(producto, cantidad)) + " arb."
+}
+function cerrar_menu () {
+    miniMenu.close(menuActual)
+}
+let seMovia = false
+let moviendo = false
+let coste = 0
+let productoElegido = 0
+let menuActual: Sprite = null
+let vendedor: Sprite = null
 let contadorArboles = 0
-let vandedor: Sprite = null
-let mySprite: Sprite = null
-let vendedorAbierto = 0
-let menuAbierto = 0
-let menuVendedor: Sprite = null
-menuVendedor = miniMenu.createMenu(
-miniMenu.createMenuItem("abc")
-)
-miniMenu.close(menuVendedor)
-menuAbierto = 0
-vendedorAbierto = 0
-mySprite = sprites.create(img`
+let items3: miniMenu.MenuItem[] = []
+let arbol: Sprite = null
+let inventario: number[] = []
+let ESTADO_LIBRE = 0
+let estado = 0
+let ANCHO_MENU = 0
+let VELOCIDAD = 0
+let ARBOL_Y_INICIAL = 0
+let ARBOL_X_IMPAR = 0
+let ARBOL_X_PAR = 0
+let SEPARACION_Y = 0
+let SEPARACION_X = 0
+let ARBOLES_POR_FILA = 0
+let FILAS_ARBOLES = 0
+let CANTIDADES: number[] = []
+let SUFIJOS: string[] = []
+let UNIDADES_LOTE: number[] = []
+let COSTE_LOTE: number[] = []
+let PRODUCTOS: string[] = []
+let ESTADO_MENU_CANTIDAD = 0
+let ESTADO_MENU_PRODUCTO = 0
+let ESTADO_INVENTARIO = 0
+let jugador: Sprite = null
+jugador = sprites.create(img`
     . . . . . . f f f f . . . . . . 
     . . . . f f f 2 2 f f f . . . . 
     . . . f f f 2 2 2 2 f f f . . . 
@@ -426,34 +518,73 @@ mySprite = sprites.create(img`
     . . . . . f f f f f f . . . . . 
     . . . . . f f . . f f . . . . . 
     `, SpriteKind.Player)
+ESTADO_INVENTARIO = 1
+ESTADO_MENU_PRODUCTO = 2
+ESTADO_MENU_CANTIDAD = 3
+PRODUCTOS = [
+"Gallina",
+"Patatas",
+"Cabra",
+"Huevos",
+"Caballo"
+]
+COSTE_LOTE = [
+6,
+2,
+5,
+3,
+12
+]
+UNIDADES_LOTE = [
+1,
+1.5,
+1,
+12,
+1
+]
+SUFIJOS = [
+"",
+"Kg",
+"",
+"",
+""
+]
+CANTIDADES = [
+1,
+2,
+3,
+5,
+10
+]
+FILAS_ARBOLES = 14
+ARBOLES_POR_FILA = 4
+SEPARACION_X = 28
+SEPARACION_Y = 20
+ARBOL_X_PAR = 8
+ARBOL_X_IMPAR = 22
+ARBOL_Y_INICIAL = 10
+let INTERVALO_REGENERAR_MS = 60000
+VELOCIDAD = 50
+let MS_POR_FRAME = 100
+ANCHO_MENU = 130
+estado = ESTADO_LIBRE
+inventario = [
+0,
+0,
+0,
+0,
+0
+]
+game.onUpdateInterval(INTERVALO_REGENERAR_MS, generar_arboles)
 tiles.setCurrentTilemap(tilemap`nivel`)
-tiles.placeOnTile(mySprite, tiles.getTileLocation(10, 8))
-scene.cameraFollowSprite(mySprite)
-controller.moveSprite(mySprite, 50, 50)
-vandedor = sprites.create(img`
-    . . . . . f f 4 4 f f . . . . . 
-    . . . . f 5 4 5 5 4 5 f . . . . 
-    . . . f e 4 5 5 5 5 4 e f . . . 
-    . . f b 3 e 4 4 4 4 e 3 b f . . 
-    . . f 3 3 3 3 3 3 3 3 3 3 f . . 
-    . f 3 3 e b 3 e e 3 b e 3 3 f . 
-    . f 3 3 f f e e e e f f 3 3 f . 
-    . f b b f b f e e f b f b b f . 
-    . f b b e 1 f 4 4 f 1 e b b f . 
-    f f b b f 4 4 4 4 4 4 f b b f f 
-    f b b f f f e e e e f f f b b f 
-    . f e e f b d d d d b f e e f . 
-    . . e 4 c d d d d d d c 4 e . . 
-    . . e f b d b d b d b b f e . . 
-    . . . f f 1 d 1 d 1 d f f . . . 
-    . . . . . f f b b f f . . . . . 
-    `, SpriteKind.NPC)
-tiles.placeOnTile(vandedor, tiles.getTileLocation(26, 8))
+crear_jugador()
+crear_vendedor()
+generar_arboles()
 game.onUpdate(function () {
-    moving = controller.up.isPressed() || (controller.down.isPressed() || (controller.left.isPressed() || controller.right.isPressed()))
-    if (!(moving)) {
+    moviendo = controller.up.isPressed() || controller.down.isPressed() || controller.left.isPressed() || controller.right.isPressed()
+    if (!(moviendo) && seMovia) {
         animation.runImageAnimation(
-        mySprite,
+        jugador,
         [img`
             . . . . . . f f f f . . . . . . 
             . . . . f f f 2 2 f f f . . . . 
@@ -476,141 +607,5 @@ game.onUpdate(function () {
         false
         )
     }
-})
-game.onUpdateInterval(60000, function () {
-    sprites.destroyAllSpritesOfKind(SpriteKind.Arbol)
-    posXArbol = 8
-    posYArbol = 10
-    for (let index = 0; index < 4; index++) {
-        Arboles = sprites.create(img`
-            ......cc66......
-            .....c6576c.....
-            ....c677576c....
-            ....cc677666....
-            ...cc6c6667cc...
-            ..6c666777cc6c..
-            ..c76666766776..
-            ..c6777777776c..
-            ..cc67777776cc..
-            .c67cc76676676c.
-            .c777666667777c.
-            .c6777777777766.
-            .cc7767776776666
-            c676cc6766666776
-            c777766666677776
-            cc7777777777776c
-            .c676777677767c.
-            ..cc667666766c..
-            ...ccc6c66ccc...
-            .....cccccc.....
-            .......ee.......
-            ......eeee......
-            .....eeeeee.....
-            .......ee.......
-            `, SpriteKind.Arbol)
-        Arboles.setPosition(posXArbol, posYArbol)
-        numArboles = numArboles + 1
-        posXArbol = posXArbol + 28
-    }
-    posXArbol = 22
-    posYArbol = posYArbol + 20
-    for (let index = 0; index < 4; index++) {
-        Arboles = sprites.create(img`
-            ......cc66......
-            .....c6576c.....
-            ....c677576c....
-            ....cc677666....
-            ...cc6c6667cc...
-            ..6c666777cc6c..
-            ..c76666766776..
-            ..c6777777776c..
-            ..cc67777776cc..
-            .c67cc76676676c.
-            .c777666667777c.
-            .c6777777777766.
-            .cc7767776776666
-            c676cc6766666776
-            c777766666677776
-            cc7777777777776c
-            .c676777677767c.
-            ..cc667666766c..
-            ...ccc6c66ccc...
-            .....cccccc.....
-            .......ee.......
-            ......eeee......
-            .....eeeeee.....
-            .......ee.......
-            `, SpriteKind.Arbol)
-        Arboles.setPosition(posXArbol, posYArbol)
-        numArboles = numArboles + 1
-        posXArbol = posXArbol + 28
-    }
-    for (let index = 0; index < 6; index++) {
-        posXArbol = 8
-        posYArbol = posYArbol + 20
-        for (let index = 0; index < 4; index++) {
-            Arboles = sprites.create(img`
-                ......cc66......
-                .....c6576c.....
-                ....c677576c....
-                ....cc677666....
-                ...cc6c6667cc...
-                ..6c666777cc6c..
-                ..c76666766776..
-                ..c6777777776c..
-                ..cc67777776cc..
-                .c67cc76676676c.
-                .c777666667777c.
-                .c6777777777766.
-                .cc7767776776666
-                c676cc6766666776
-                c777766666677776
-                cc7777777777776c
-                .c676777677767c.
-                ..cc667666766c..
-                ...ccc6c66ccc...
-                .....cccccc.....
-                .......ee.......
-                ......eeee......
-                .....eeeeee.....
-                .......ee.......
-                `, SpriteKind.Arbol)
-            Arboles.setPosition(posXArbol, posYArbol)
-            numArboles = numArboles + 1
-            posXArbol = posXArbol + 28
-        }
-        posXArbol = 22
-        posYArbol = posYArbol + 20
-        for (let index = 0; index < 4; index++) {
-            Arboles = sprites.create(img`
-                ......cc66......
-                .....c6576c.....
-                ....c677576c....
-                ....cc677666....
-                ...cc6c6667cc...
-                ..6c666777cc6c..
-                ..c76666766776..
-                ..c6777777776c..
-                ..cc67777776cc..
-                .c67cc76676676c.
-                .c777666667777c.
-                .c6777777777766.
-                .cc7767776776666
-                c676cc6766666776
-                c777766666677776
-                cc7777777777776c
-                .c676777677767c.
-                ..cc667666766c..
-                ...ccc6c66ccc...
-                .....cccccc.....
-                .......ee.......
-                ......eeee......
-                .....eeeeee.....
-                .......ee.......
-                `, SpriteKind.Arbol)
-            Arboles.setPosition(posXArbol, posYArbol)
-            numArboles = numArboles + 1
-            posXArbol = posXArbol + 28
-        }
-    }
+    seMovia = moviendo
 })
